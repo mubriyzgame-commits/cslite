@@ -32,7 +32,51 @@ for(const [x,z] of [[-35,4],[-28,7],[-8,-13],[8,-13],[28,-4],[34,10],[18,21],[-1
 for(const [x,z,w,d] of [[-46,-22,13,.22],[46,22,13,.22],[45,-22,12,.22],[-45,22,12,.22]]){box(x,2.9,z,w,.22,d,0x766a57);box(x,5.8,z,w,.16,d,0x8d795d)}
 for(const [x,z] of [[-46,-31],[46,31],[45,-32],[-45,31]]){for(const y of [4.1,7.4]){const win=box(x,y,z,2.2,1.25,.18,0x343a3a);win.material=new THREE.MeshStandardMaterial({color:0x343a3a,roughness:.55,metalness:.12})}}
 
-\nconst remotes=new Map();function avatar(p){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.9,4,8),material(p.team==="red"?0xb94d4d:0x397fb0));body.position.y=1;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),material(0xd6b99b));head.position.y=1.7;g.add(head);scene.add(g);remotes.set(p.id,g);sync(p)}
+\nconst remotes=new Map();
+function avatar(p){
+ const g=new THREE.Group();
+ const isT=p.team==="red";
+ const uniform=new THREE.MeshStandardMaterial({color:isT?0x8a795d:0x263b50,roughness:.88});
+ const dark=new THREE.MeshStandardMaterial({color:isT?0x4b4438:0x17232e,roughness:.82});
+ const vest=new THREE.MeshStandardMaterial({color:isT?0x5b5141:0x354653,roughness:.95});
+ const skin=new THREE.MeshStandardMaterial({color:0xb98d70,roughness:.9});
+ const helmet=new THREE.MeshStandardMaterial({color:isT?0x76694f:0x344653,roughness:.8});
+ const metal=new THREE.MeshStandardMaterial({color:0x252a2b,metalness:.58,roughness:.48});
+ const make=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+ const limb=(x1,y1,z1,x2,y2,z2,r,mat)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),v=b.clone().sub(a);const m=make(new THREE.CapsuleGeometry(r,Math.max(.01,v.length()-2*r),4,8),mat,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return m};
+ // boots and articulated legs
+ make(new THREE.BoxGeometry(.34,.2,.52),dark,-.22,.13,-.06);
+ make(new THREE.BoxGeometry(.34,.2,.52),dark,.22,.13,-.06);
+ limb(-.22,.22,0,-.22,.88,0,.16,uniform);limb(.22,.22,0,.22,.88,0,.16,uniform);
+ make(new THREE.BoxGeometry(.72,.42,.38),uniform,0,.91,0);
+ // torso, tactical vest and shoulder panels
+ make(new THREE.CapsuleGeometry(.34,.48,5,10),uniform,0,1.31,0);
+ make(new THREE.BoxGeometry(.58,.65,.34),vest,0,1.32,-.045);
+ make(new THREE.BoxGeometry(.19,.32,.12),dark,-.19,1.28,-.23);
+ make(new THREE.BoxGeometry(.19,.32,.12),dark,.19,1.28,-.23);
+ for(let x of [-.23,0,.23])make(new THREE.BoxGeometry(.13,.17,.1),helmet,x,1.12,-.25);
+ // arms held forward in a ready stance
+ limb(-.34,1.53,0,-.48,1.12,-.28,.13,uniform);
+ limb(.34,1.53,0,.24,1.2,-.48,.13,uniform);
+ make(new THREE.SphereGeometry(.13,10,8),skin,-.48,1.1,-.29);
+ make(new THREE.SphereGeometry(.13,10,8),skin,.24,1.18,-.49);
+ // neck, face, helmet and simple visor
+ make(new THREE.CylinderGeometry(.105,.12,.17,10),skin,0,1.7,0);
+ make(new THREE.SphereGeometry(.22,14,12),skin,0,1.91,-.015);
+ make(new THREE.SphereGeometry(.235,14,10,0,Math.PI*2,0,Math.PI*.62),helmet,0,2.0,.015);
+ make(new THREE.BoxGeometry(.34,.075,.12),dark,0,1.91,-.205);
+ make(new THREE.BoxGeometry(.39,.055,.08),helmet,0,1.77,.01);
+ // backpack, radio and side pouches
+ make(new THREE.BoxGeometry(.43,.58,.19),dark,0,1.31,.24);
+ make(new THREE.BoxGeometry(.17,.23,.12),vest,-.4,1.13,.02);
+ make(new THREE.BoxGeometry(.17,.23,.12),vest,.4,1.13,.02);
+ // visible compact rifle held across the chest
+ make(new THREE.BoxGeometry(.12,.13,.72),metal,.03,1.29,-.57,.12,0,-.18);
+ make(new THREE.CylinderGeometry(.025,.025,.48,8),metal,.03,1.31,-1.12,Math.PI/2,0,0);
+ make(new THREE.BoxGeometry(.15,.22,.18),dark,.04,1.13,-.62);
+ make(new THREE.BoxGeometry(.1,.25,.12),dark,.04,1.11,-.39);
+ scene.add(g);remotes.set(p.id,g);sync(p);
+}
 function sync(p){let g=remotes.get(p.id);if(!g)avatar(p);g=remotes.get(p.id);g.position.set(p.x,p.y-1.7,p.z);g.rotation.y=p.yaw;g.visible=p.alive}
 function notice(t){$("notice").textContent=t;setTimeout(()=>{$("notice").textContent=""},2500)}
 function playerName(){return $("playerName").value.trim()||"Oyunçu"}
