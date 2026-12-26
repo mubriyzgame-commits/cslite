@@ -1,8 +1,9 @@
 {
-  "name":"cslite",
-  "version":"1.0.0",
-  "private":true,
-  "description":"CSLite browser multiplayer tactical FPS",
-  "scripts":{"start":"node server.js"},
-  "dependencies":{"express":"^4.21.2","socket.io":"^4.8.1"}
+  "name": "cs-online",
+  "version": "1.0.0",
+  "description": "Brauzerdə online CS: lobbi, komandalar (T/CT), 13 silah",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
 }
