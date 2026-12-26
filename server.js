@@ -80,6 +80,7 @@ function joinLobby(p, L) {
   newPlayerState(p);
   send(p.ws, { t: 'room', room: roomInfo(L) });
   if (L.state === 'playing') {
+    send(p.ws, { t: 'drops', list: [...(L.drops || new Map()).values()] });
     send(p.ws, { t: 'match', rounds: L.roundsToWin });
     send(p.ws, { t: 'phase', phase: L.phase, dur: Math.max(0, (L.phaseEnd - Date.now()) / 1000), round: L.round, score: L.score, practice: L.practice, late: true });
     sendMe(p);
@@ -110,6 +111,8 @@ function startMatch(L) {
 }
 
 function startRound(L) {
+  L.drops = new Map();
+  broadcast(L, { t: 'drops', list: [] });
   L.round++;
   L.phase = 'freeze'; L.phaseEnd = Date.now() + C.FREEZE * 1000; L.liveStart = 0;
   const idx = { T: 0, CT: 0 };
@@ -256,6 +259,44 @@ function onBuy(p, id) {
   sendMe(p);
 }
 
+// Dropped inventory items live for the current round.
+function publishDrops(L) {
+  broadcast(L, { t: 'drops', list: [...L.drops.values()] });
+}
+function onDrop(p) {
+  const L = p.lobby;
+  if (!L || L.phase !== 'live' || !p.alive || p.slot === 'knife') return;
+  const item = p.weapons[p.slot];
+  if (!item || !L.drops) return;
+  const [x, y, z] = p.pos;
+  let floor = 0;
+  for (const b of BOXES) {
+    if (x >= b.min[0] && x <= b.max[0] && z >= b.min[2] && z <= b.max[2] && b.max[1] <= y + .15)
+      floor = Math.max(floor, b.max[1]);
+  }
+  let id; do { id = rid(); } while (L.drops.has(id));
+  L.drops.set(id, { id, item: { ...item }, pos: [r2(x), r2(floor), r2(z)] });
+  p.weapons[p.slot] = null;
+  p.slot = p.weapons.primary ? 'primary' : p.weapons.secondary ? 'secondary' : 'knife';
+  p.reloadUntil = 0;
+  sendMe(p); publishDrops(L);
+}
+function onPickup(p) {
+  const L = p.lobby;
+  if (!L || L.phase !== 'live' || !p.alive || !L.drops) return;
+  let best = null, dist = 2.2;
+  for (const d of L.drops.values()) {
+    const w = WEAPONS[d.item.id];
+    if (!w || p.weapons[w.slot]) continue;
+    const n = Math.hypot(p.pos[0]-d.pos[0], p.pos[1]-d.pos[1], p.pos[2]-d.pos[2]);
+    if (n < dist) { best = d; dist = n; }
+  }
+  if (!best) return;
+  const slot = WEAPONS[best.item.id].slot;
+  p.weapons[slot] = { ...best.item }; p.slot = slot; p.reloadUntil = 0;
+  L.drops.delete(best.id); sendMe(p); publishDrops(L);
+}
+
 // ---------- mesaj idarəsi ----------
 function handle(p, m) {
   switch (m.t) {
@@ -311,6 +352,8 @@ function handle(p, m) {
       p.slot = m.s; p.reloadUntil = 0; sendMe(p);
       break;
     }
+    case 'drop': onDrop(p); break;
+    case 'pickup': onPickup(p); break;
     case 'buy': onBuy(p, String(m.id)); break;
   }
 }
