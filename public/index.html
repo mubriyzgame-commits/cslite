@@ -83,13 +83,48 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #score th{text-align:left;color:#8b949e;font-weight:600;padding:4px 8px}
 #score td{padding:5px 8px}
 #score tr.dead td{opacity:.45}
+
+/* Main menu */
+#menu{background:radial-gradient(ellipse at 82% 0%,#28445c 0%,transparent 42%),linear-gradient(145deg,#0b111b,#111e2c 58%,#0a111a);padding:clamp(18px,4vw,56px);user-select:auto}
+#menu .wrap{max-width:1120px}
+#menu .hero{position:relative;isolation:isolate;overflow:hidden;min-height:210px;display:flex;align-items:center;padding:clamp(22px,4vw,48px);border:1px solid #34495e;border-radius:16px;background:#15283c}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#menu .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,17,27,.96),rgba(9,17,27,.72) 38%,transparent 82%)}
+#menu .eyebrow{color:#80c9ec;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+#menu h1{font-size:clamp(34px,6vw,68px);line-height:1;letter-spacing:3px;color:#f1f5f9}
+#menu .hero p{color:#b6c8d9;margin-top:12px;font-size:15px}
+#menu .card{background:rgba(20,33,47,.94);border-color:#304357;border-radius:12px;padding:20px;box-shadow:0 8px 22px #060b122e}
+#menu h2{color:#8bd1ef;letter-spacing:1.6px}
+#menu input,#menu select{background:#0c1723;border-color:#34485b}
+#menu button{background:#ffb647;color:#17202a;transition:filter .15s,transform .15s}
+#menu button:hover{transform:translateY(-1px)}
+#menu .lobby{background:#0c1723;border-color:#304357}
+#menu label{margin-bottom:6px}
+#menu input[type=range]{accent-color:#ffb647;padding:0}
+@media(max-width:620px){#menu .card{min-width:0;flex-basis:100%}#menu .hero{min-height:160px}#menu .hero:after{background:rgba(9,17,27,.67)}}
+#pickupHint{position:absolute;left:50%;top:60%;transform:translateX(-50%);display:none;background:rgba(12,23,35,.85);border:1px solid #51687b;border-radius:6px;padding:7px 12px;font-size:14px}
 </style>
 </head>
 <body>
 
 <div id="menu" class="screen on">
   <div class="wrap">
-    <h1>CS ONLINE <small>komanda oyunu · T vs CT</small></h1>
+    <header class="hero">
+      <svg class="hero-art" viewBox="0 0 1100 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#365d7a"/><stop offset="1" stop-color="#182c41"/></linearGradient>
+          <pattern id="windows" width="22" height="22" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="8" height="9" rx="1" fill="#79a6bc" opacity=".42"/></pattern>
+        </defs>
+        <rect width="1100" height="230" fill="url(#sky)"/>
+        <circle cx="855" cy="46" r="36" fill="#e6b37b" opacity=".65"/>
+        <path d="M0 156L140 122 245 143 350 101 448 127 542 84 637 111 727 61 807 86 914 53 1008 89 1100 54V230H0Z" fill="#25435b"/>
+        <path d="M455 230V133L536 111 536 230Z M548 230V92L634 71 634 230Z M650 230V113L722 98 722 230Z M744 230V73L822 52 822 230Z M843 230V103L911 85 911 230Z M928 230V65L1002 40 1002 230Z M1020 230V87L1100 65V230Z" fill="#34546b"/>
+        <path d="M455 230V133L536 111 536 230Z M548 230V92L634 71 634 230Z M650 230V113L722 98 722 230Z M744 230V73L822 52 822 230Z M843 230V103L911 85 911 230Z M928 230V65L1002 40 1002 230Z M1020 230V87L1100 65V230Z" fill="url(#windows)"/>
+        <path d="M0 209L288 180 530 192 698 170 865 184 1100 149V230H0Z" fill="#142638"/>
+        <path d="M520 230L782 189 915 186 735 230Z" fill="#20384a"/>
+      </svg>
+      <div><div class="eyebrow">Komanda oyunu</div><h1>CS ONLINE</h1><p>Onlayn matç · T vs CT</p></div>
+    </header>
     <div class="row">
       <div class="card" style="flex:1.4">
         <h2>Lobbilər</h2>
@@ -115,7 +150,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
       <h2>İdarəetmə</h2>
       <div class="controls">
         <b>W A S D</b> hərəkət &nbsp; <b>Space</b> tullanma &nbsp; <b>Shift</b> yavaş yeriş &nbsp; <b>Sol klik</b> atəş &nbsp; <b>Sağ klik</b> snayper zoom<br>
-        <b>R</b> doldurma &nbsp; <b>1 2 3</b> silah dəyiş &nbsp; <b>B</b> alış menyusu &nbsp; <b>Tab</b> xal cədvəli &nbsp; <b>Esc</b> siçanı burax
+        <b>R</b> doldurma &nbsp; <b>1 2 3</b> silah dəyiş &nbsp; <b>B</b> alış menyusu &nbsp; <b>G</b> əşyanı at &nbsp; <b>E</b> götür &nbsp; <b>Tab</b> xal cədvəli &nbsp; <b>Esc</b> siçanı burax
       </div>
     </div>
   </div>
@@ -151,6 +186,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <div id="scope"></div>
     <div id="money">$0</div>
     <div id="left"><div><small>CAN</small><span id="hp">100</span></div><div><small>ZİREH</small><span id="ar">0</span></div></div>
+    <div id="pickupHint"></div>
     <div id="slots"></div>
     <div id="right"><div id="wname"></div><div id="ammo"></div></div>
     <div id="score"></div>
